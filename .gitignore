@@ -1,0 +1,14 @@
+node_modules/
+.env
+coverage/
+coverage.out
+go-api/server
+.DS_Store
+
+# Configuración local y archivos temporales
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.log
+*.tmp

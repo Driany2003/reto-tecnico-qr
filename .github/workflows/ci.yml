@@ -1,0 +1,36 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go-api/go.mod
+          cache-dependency-path: go-api/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: node-api/package-lock.json
+      - name: Go tests and static checks
+        working-directory: go-api
+        run: |
+          go test -race ./...
+          go vet ./...
+      - name: Node tests
+        working-directory: node-api
+        run: |
+          npm ci
+          npm test
+      - name: Start containers
+        run: docker compose up --build --wait
+      - name: Integration
+        run: node scripts/integration.mjs
+      - name: Container logs
+        if: failure()
+        run: docker compose logs
+      - name: Stop containers
+        if: always()
+        run: docker compose down
